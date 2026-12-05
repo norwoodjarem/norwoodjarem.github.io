@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How I built an efficient frontier | Jarem Norwood</title>
+<link rel="stylesheet" href="scratch.css"></head>
+<body id="top">
+<header><nav aria-label="Page navigation"><a href="index.html">Jarem Norwood / Portfolio</a><a href="#dashboard">Explore the dashboard</a></nav></header>
+<main>
+<div class="intro"><h1>How I built an efficient frontier</h1><p>Two portfolios can have the same estimated return and very different levels of risk. I used ten years of monthly returns to see which combinations of U.S. industries made the most of that trade-off.</p></div>
+<div class="study">
+<section><h2>From monthly returns to a curve</h2>
+<ol><li><strong>Measure each industry.</strong> I used 120 monthly observations from January 2016 through December 2025 to estimate annual returns and how the 12 industries moved together.</li>
+<li><strong>Compare three starting points.</strong><ul><li>Equal weight gives each industry one twelfth of the portfolio.</li><li>Minimum variance seeks the lowest estimated volatility.</li><li>Maximum Sharpe seeks the highest estimated excess return per unit of volatility.</li></ul></li>
+<li><strong>Trace the frontier.</strong> For each target return, find the lowest-volatility mix whose weights total 100%, with no short positions.</li></ol></section>
+<figure><a href="assets/efficient_frontier.png"><img src="assets/efficient_frontier.png" alt="Historical efficient frontier plotting annualized expected return against annualized volatility for industry portfolios"></a><figcaption>In this sample, equal weighting produced 15.68% annualized volatility. The minimum-variance mix reduced it to 11.99%, while also lowering estimated return.</figcaption></figure></div>
+<div class="challenge"><div><h2>Can you beat equal weighting?</h2><p>Allocate three industries and aim for the highest estimated return within a risk budget.</p></div><a class="button" href="simulator.html">Play the allocation challenge</a></div>
+<section><h2>Why diversification matters</h2><p>At 5:30, Ben Felix explains how diversification fits into portfolio decisions.</p>
+<iframe class="video" title="The Most Important Lessons in Investing by Ben Felix" loading="lazy" src="https://www.youtube.com/embed/MOjS2zuQMdo?start=330" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<a href="https://www.youtube.com/watch?v=MOjS2zuQMdo&amp;t=330s">Watch on YouTube</a></section>
+<section id="dashboard"><h2>Explore S&amp;P 500 components</h2><p>Use this interactive Tableau dashboard to explore individual stocks. Compare how differently companies can perform within the same index.</p>
+<div class="dashboard"><iframe title="S&amp;P 500 component performance dashboard on Tableau Public" loading="lazy" src="https://public.tableau.com/views/SP500ComponentPerformanceDashboard/SP500?:showVizHome=no&amp;:embed=true&amp;:toolbar=yes" allowfullscreen></iframe></div>
+<a href="https://public.tableau.com/views/SP500ComponentPerformanceDashboard/SP500">Open the dashboard on Tableau Public</a></section>
+</main><footer><a href="#top">Back to top</a><a href="index.html">Return to portfolio</a></footer></body></html>

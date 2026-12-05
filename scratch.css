@@ -1,0 +1,27 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #f7f6ee; color: #18332d; font: 1.05rem/1.65 "Segoe UI", Arial, sans-serif }
+main, nav, footer { width: min(1120px, 90%); margin: auto }
+nav, footer { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.3rem 0 }
+header { border-bottom: 1px solid #babfb3 }
+a { color: #195746; text-underline-offset: .2em }
+a:focus-visible { outline: 3px solid #a64a14; outline-offset: 4px }
+.intro { max-width: 48rem; padding: clamp(2rem,6vw,5rem) 0 1rem }
+h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.1; text-wrap: balance }
+h1 { font-size: clamp(2.9rem,7vw,5.7rem); letter-spacing: -.045em; margin: 0 }
+h2 { font-size: clamp(1.8rem,4vw,2.6rem); margin: 0 0 1rem }
+.study { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center }
+section { padding: 2.5rem 0; scroll-margin-top: 1rem }
+ol, ul { padding-left: 1.4rem }
+li { margin: .5rem 0 }
+figure { margin: 0 }
+img { width: 100%; display: block }
+figcaption { font-size: .92rem; margin-top: .75rem }
+.challenge { padding: clamp(1.4rem,4vw,3rem); background: #183b34; color: ivory; display: flex; align-items: center; justify-content: space-between; gap: 2rem }
+.challenge p { margin-bottom: 0 }
+.button { display: inline-block; background: #def394; color: #17362e; padding: .8rem 1.2rem; border-radius: .3rem; font-weight: 650 }
+iframe { width: 100%; display: block; border: 0; background: white; margin: 1rem 0 }
+.video { aspect-ratio: 16/9; max-width: 820px }
+.dashboard { overflow-x: auto }
+.dashboard iframe { height: min(85vh,900px); min-height: 540px }
+footer { border-top: 1px solid #babfb3 }
+@media(max-width: 760px) { .study { grid-template-columns: 1fr; gap: 0; margin-bottom: 2rem } .challenge { display: block } .button { margin-top: 1rem } }

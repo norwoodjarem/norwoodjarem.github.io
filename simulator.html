@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Allocation challenge | Jarem Norwood</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#102e29;color:#f8f6e9;font:1rem/1.55 system-ui,sans-serif}
+main {width:min(980px,90%);margin:auto;padding:2rem 0 4rem}
+a {color:#d8ee95;text-underline-offset:.2em}
+h1,h2 {line-height:1.1;font-weight:550}
+h1 {font:500 clamp(2.9rem,7vw,5.5rem)/1 Georgia,serif;letter-spacing:-.045em;margin:2.6rem 0 1rem}
+p {max-width:65ch}
+.panels {display:grid;grid-template-columns:1.15fr 1fr;gap:1rem;margin:2rem 0}
+section {border-radius:.7rem;padding:clamp(1.3rem,3vw,2.25rem);background:#f4f4e9;color:#19352f;min-width:0}
+section h2 {margin-top:0}
+.row {margin:1.4rem 0}
+.row label,dl div {display:flex;justify-content:space-between;gap:1rem}
+input {width:100%;accent-color:#28634f;min-height:28px}
+button,select {padding:.65rem .85rem;border:1px solid #5c766b;color:#18392d;background:#fff;border-radius:.35rem;font:inherit}
+button {cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible {outline:3px solid #c47c2c;outline-offset:3px}
+dl div {padding:.75rem 0;border-bottom:1px solid #c6d0bc}
+dd {font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+#score {padding:.9rem;background:#dceacb;border-radius:.3rem}
+summary {cursor:pointer;font-weight:650}
+@media(max-width:680px){.panels{grid-template-columns:1fr}}
+</style></head>
+<body><main><a href="scratch.html">Back to the efficient frontier study</a>
+<h1>Allocation challenge</h1><p>How much return can you squeeze out of a fixed risk budget? Choose a volatility cap, then shift money among three industries. Moving a slider splits the remaining weight proportionally between the other two.</p>
+<div class="panels"><section><h2>Build your mix</h2>
+<label for="cap">Annual volatility cap</label>
+<select id="cap"><option value="12">12% · Tight</option><option value="15" selected>15% · Moderate</option><option value="19">19% · Flexible</option></select>
+<div id="controls"></div><button id="reset" type="button">Reset to equal weights</button>
+</section><section><h2>Portfolio estimates</h2><dl><div><dt>Annual return</dt><dd id="ret"></dd></div><div><dt>Annual volatility</dt><dd id="risk"></dd></div><div><dt>Return vs. equal weight</dt><dd id="delta"></dd></div></dl><p id="score" role="status"></p><p id="benchmark"></p></section></div>
+<details><summary>Model and scoring</summary><p>These hypothetical inputs are separate from the historical study. Technology, utilities, and energy have annual returns of 15%, 6%, and 10%, and volatilities of 25%, 11%, and 21%. Pairwise correlations are 0.20 for technology/utilities, 0.45 for technology/energy, and 0.25 for utilities/energy.</p>
+<p>Return is the weighted average. Volatility is the square root of portfolio variance, including the cross-industry covariances. The benchmark searches every allocation in 1-percentage-point increments that stays within your cap. Equal weight uses exactly one third per industry.</p></details>
+</main><script>
+const sectors = ['Technology', 'Utilities', 'Energy'];
+const returns = [15, 6, 10];
+const volatility = [25, 11, 21];
+const correlation = [[1,.2,.45],[.2,1,.25],[.45,.25,1]];
+const equal = sectors.map(() => 100 / 3);
+let weights = [...equal];
+const cap = document.getElementById('cap');
+function estimate(mix) {
+  let variance = 0;
+  let gain = 0;
+  for (let i = 0; i < mix.length; i++) {
+    gain += mix[i] * returns[i] / 100;
+    for (let j = 0; j < mix.length; j++) {
+      variance += mix[i] * mix[j] * volatility[i] * volatility[j] * correlation[i][j] / 10000;
+    }
+  }
+  return {gain, risk: Math.sqrt(variance)};
+}
+function bestReturn(limit) {
+  let best = -Infinity;
+  for (let tech = 0; tech <= 100; tech++) {
+    for (let utility = 0; utility <= 100 - tech; utility++) {
+      const result = estimate([tech, utility, 100 - tech - utility]);
+      if (result.risk <= limit) best = Math.max(best, result.gain);
+    }
+  }
+  return best;
+}
+const targets = new Map(Array.from(cap.options, option => [option.value, bestReturn(Number(option.value))]));
+function redistribute(index, value) {
+  const others = [0, 1, 2].filter(i => i !== index);
+  const [a,b] = others;
+  const total = weights[a] + weights[b];
+  const share = total ? weights[a] / total : .5;
+  weights[index] = value;
+  weights[a] = Math.round((100 - value) * share);
+  weights[b] = 100 - value - weights[a];
+}
+const sliders = sectors.map((name, i) => {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = '<label for="w'+i+'">'+name+'<output id="v'+i+'" for="w'+i+'"></output></label><input type="range" id="w'+i+'" min="0" max="100" step="1">';
+  document.getElementById('controls').append(row);
+  const slider = row.querySelector('input');
+  slider.addEventListener('input', () => { redistribute(i, Number(slider.value)); render(); });
+  return slider;
+});
+const pct = number => number.toFixed(2) + '%';
+const base = estimate(equal);
+function render() {
+  sliders.forEach((slider,i) => {
+    const label = Number.isInteger(weights[i]) ? weights[i]+'%' : '33⅓%';
+    slider.value = Math.round(weights[i]);
+    slider.setAttribute('aria-valuetext', label);
+    document.getElementById('v'+i).textContent = label;
+  });
+  const {gain,risk} = estimate(weights);
+  const difference = gain - base.gain;
+  const target = targets.get(cap.value);
+  document.getElementById('ret').textContent = pct(gain);
+  document.getElementById('risk').textContent = pct(risk);
+  document.getElementById('delta').textContent = (difference>0?'+':'') + difference.toFixed(2) + ' pts';
+  let message = 'Within budget. You are '+(target-gain).toFixed(2)+' return points from the best whole-percent mix.';
+  if (risk > Number(cap.value)) message = 'Over budget by '+(risk-Number(cap.value)).toFixed(2)+' volatility points. Try shifting weight toward utilities.';
+  else if (gain >= target - 1e-8) message = 'Challenge solved. Your mix reaches the highest whole-percent return within this cap.';
+  document.getElementById('score').textContent = message;
+  document.getElementById('benchmark').textContent = 'Return to beat with equal weights: '+pct(base.gain)+'. Best return under this cap: '+pct(target)+'.';
+}
+cap.addEventListener('change', render);
+document.getElementById('reset').addEventListener('click', () => { weights = [...equal]; render(); });
+render();
+</script></body></html>
