@@ -22,10 +22,8 @@ async function readDetails(sheet) {
     const table = await reader.getPageAsync(0);
     const names = table.columns.map(column => column.fieldName);
     const category = names.findIndex(name => /category|measure names/i.test(name));
-    const value = names.findIndex(name => /^(value|text|measure values)$|\((value|text)\)/i.test(name));
+    const index = names.findIndex(name => /pivot/i.test(name));
     if (category < 0) return [];
-    const other = names.findIndex((name, i) => i !== category && !/pivot|count of|number of records/i.test(name));
-    const index = value >= 0 ? value : other;
     if (index < 0) return [];
     return table.data.map(row => [cellText(row[category]), cellText(row[index])]);
   } finally {
@@ -37,7 +35,7 @@ function showMetrics(pairs) {
   const ticker = pairs.find(([key]) => /ticker|symbol/i.test(key))?.[1];
   const company = pairs.find(([key]) => /company name|component name|^name$/i.test(key))?.[1];
   heading.textContent = [company, ticker].filter(Boolean).join(' · ') || 'Company financials';
-  const metrics = pairs.filter(([key,value]) => value && /revenu|sales|price|change|dividend|yield|ratio|p\s*\/\s*e|volume|market cap|earnings/i.test(key));
+  const metrics = pairs.filter(([key,value]) => value && /revenu|sales|price|change|chg|dividend|yield|ratio|p\s*\/\s*e|volume|market cap|earnings/i.test(key));
   if (!metrics.length) {
     cards.textContent = 'Select one ticker to view its financial details in the workbook below.';
     return;
@@ -60,6 +58,7 @@ async function connect() {
   const viz = new TableauViz();
   viz.src = source;
   viz.toolbar = 'bottom';
+  viz.device = 'desktop';
   viz.hideTabs = true;
   viz.setAttribute('iframe-attr-loading','lazy');
   let revision = 0;
